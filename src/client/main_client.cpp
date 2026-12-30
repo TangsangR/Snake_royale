@@ -338,7 +338,7 @@ void applyNetView(coil::World& world, const coil::net::SampledView& view, const 
     zone.isShrinking = view.zoneShrinking;
 }
 
-// Reads COIL_SERVER="host:port" so the online button works without a text field.
+// Reads SNAKE_SERVER="host:port" so the online button works without a text field.
 void parseServerAddress(const std::string& raw, std::string& host, std::uint16_t& port) {
     const std::size_t colon = raw.rfind(':');
     if (colon == std::string::npos) {
@@ -351,11 +351,10 @@ void parseServerAddress(const std::string& raw, std::string& host, std::uint16_t
     if (parsed > 0 && parsed <= 65535) port = static_cast<std::uint16_t>(parsed);
 }
 
-// Where players point the client: SNAKE_SERVER / COIL_SERVER env first, then a plain
-// `server.txt` (host:port) next to the executable — that is what gets shipped with a build.
+// Where players point the client: SNAKE_SERVER env first, then a plain `server.txt`
+// (host:port) next to the executable — that is what gets shipped with a build.
 void readServerEnv(std::string& host, std::uint16_t& port) {
     const char* env = std::getenv("SNAKE_SERVER");
-    if (env == nullptr || env[0] == '\0') env = std::getenv("COIL_SERVER");
     if (env != nullptr && env[0] != '\0') {
         parseServerAddress(env, host, port);
         return;
@@ -845,7 +844,6 @@ int main() {
 
     // Dev/QA hook: jump straight into an online match (windowed smoke tests, CI screenshots).
     const char* autoPlay = std::getenv("SNAKE_AUTOPLAY");
-    if (autoPlay == nullptr || autoPlay[0] == '\0') autoPlay = std::getenv("COIL_AUTOPLAY");
     if (autoPlay != nullptr && autoPlay[0] != 0) {
         // Dev hooks never wait on the welcome popup.
         if (modal == Modal::Name) {
@@ -869,7 +867,6 @@ int main() {
 
     // Dev/QA hook: open a specific screen directly for screenshots (pause | gameover | win).
     const char* wantState = std::getenv("SNAKE_DEBUG_STATE");
-    if (wantState == nullptr || wantState[0] == '\0') wantState = std::getenv("COIL_DEBUG_STATE");
     if (wantState != nullptr && wantState[0] != '\0') {
         if (std::strcmp(wantState, "pause") == 0) {
             state = AppState::Paused;
