@@ -5,6 +5,11 @@
 #include <utility>
 
 #ifdef _WIN32
+// getaddrinfo/freeaddrinfo only appear in ws2tcpip.h once the target is Vista or newer.
+// Winsock2 asks for this before the headers, so newer MinGW releases need it stated here.
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0601
+#endif
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif

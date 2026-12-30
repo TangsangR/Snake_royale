@@ -176,7 +176,28 @@ int main() {
         alpha.connect("127.0.0.1", room.port(), "Alpha", 0);
         bravo.connect("127.0.0.1", room.port(), "Bravo", 1);
 
-        const double roomUntil = nowSeconds() + 1.0;
+        coil::net::SampledView aView{};
+        coil::net::SampledView bView{};
+        auto sampleBoth = [&]() {
+            alpha.sample(0.0, aView);
+            bravo.sample(0.0, bView);
+        };
+        auto bothSeeEachOther = [&]() {
+            bool alphaSeesBravo = false;
+            bool bravoSeesAlpha = false;
+            for (const auto& s : aView.snakes) {
+                if (s.id == bravo.yourId()) alphaSeesBravo = true;
+            }
+            for (const auto& s : bView.snakes) {
+                if (s.id == alpha.yourId()) bravoSeesAlpha = true;
+            }
+            return alphaSeesBravo && bravoSeesAlpha;
+        };
+
+        // Snapshot arrival is timing dependent: a busy machine can take a few extra
+        // snapshots before the area of interest around each player includes the other
+        // snake, so pump until both of them see each other instead of after a fixed wait.
+        const double roomUntil = nowSeconds() + 3.0;
         while (nowSeconds() < roomUntil) {
             room.pollNetwork();
             room.tick(coil::kFixedDt);
@@ -184,26 +205,14 @@ int main() {
             bravo.poll();
             alpha.sendInput(0.0f, false);
             bravo.sendInput(3.14159f, false);
+            sampleBoth();
+            if (bothSeeEachOther()) break;
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
 
         check(room.clientCount() == 2, "Two clients join the same room");
         check(alpha.yourId() != bravo.yourId(), "Each client owns a distinct snake id");
-
-        coil::net::SampledView aView{};
-        coil::net::SampledView bView{};
-        alpha.sample(0.0, aView);
-        bravo.sample(0.0, bView);
-
-        bool alphaSeesBravo = false;
-        bool bravoSeesAlpha = false;
-        for (const auto& s : aView.snakes) {
-            if (s.id == bravo.yourId()) alphaSeesBravo = true;
-        }
-        for (const auto& s : bView.snakes) {
-            if (s.id == alpha.yourId()) bravoSeesAlpha = true;
-        }
-        check(alphaSeesBravo && bravoSeesAlpha, "Both clients see the other player's snake");
+        check(bothSeeEachOther(), "Both clients see the other player's snake");
         check(alpha.nameOf(bravo.yourId()) == "Bravo", "Roster resolves the other player's name");
 
         alpha.disconnect();
