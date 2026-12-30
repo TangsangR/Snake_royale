@@ -1,0 +1,6 @@
+// made by Tangsang rai
+// Windows resource script: embeds the application icon into the .exe.
+// Compiled by windres (build.sh does it automatically) — icon.ico holds 16..256 px.
+// Numeric ID 1 so the client can load it back at runtime (LoadImage(..., MAKEINTRESOURCE(1)))
+// and hand it to the window, which is what Windows shows in the taskbar / alt-tab list.
+1 ICON "../assets/icon.ico"

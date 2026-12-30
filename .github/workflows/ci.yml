@@ -1,0 +1,64 @@
+# made by Tangsang rai
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Linux build + tests (g++)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler
+        run: g++ --version
+
+      # The graphical client needs raylib + Windows-only entry points, so CI covers the
+      # headless part: the simulation, the UDP netcode, both test suites and the server.
+      - name: Build
+        run: |
+          g++ -std=c++20 -O2 -Wall -Wextra -Iinclude -c src/sim/World.cpp -o World.o
+          g++ -std=c++20 -O2 -Wall -Wextra -Iinclude -c src/net/UdpSocket.cpp -o UdpSocket.o
+          g++ -std=c++20 -O2 -Wall -Wextra -Iinclude -c src/net/Server.cpp -o Server.o
+          g++ -std=c++20 -O2 -Wall -Wextra -Iinclude -c src/net/Client.cpp -o Client.o
+          g++ -std=c++20 -O2 -Iinclude tests/sim_tests.cpp World.o -o sim_tests
+          g++ -std=c++20 -O2 -Iinclude tests/net_tests.cpp World.o UdpSocket.o Server.o Client.o -o net_tests
+          g++ -std=c++20 -O2 -Iinclude src/server/main_server.cpp World.o UdpSocket.o Server.o \
+              -o snake_royale_server
+
+      - name: Simulation tests
+        run: ./sim_tests
+
+      - name: Networking tests (UDP loopback)
+        run: ./net_tests
+
+  windows:
+    name: Windows build + tests (MSYS2 g++)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: gcc make
+
+      # build.sh with no arguments builds the simulation, the UDP layers, the dedicated
+      # server and both test executables. "run" is skipped on purpose: it also builds the
+      # raylib client, and raylib is not installed on the runner.
+      - name: Build
+        run: ./build.sh
+
+      - name: Simulation tests
+        run: ./.build/snake_royale_tests.exe
+
+      - name: Networking tests (UDP loopback)
+        run: ./.build/snake_royale_net_tests.exe

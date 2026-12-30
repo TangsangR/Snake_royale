@@ -1,0 +1,50 @@
+{
+  "_madeBy": "Tangsang rai",
+  "maps": [
+    {
+      "id": "meadow",
+      "name": "Sunlit Meadow",
+      "floorPrimary": "#6ab84d",
+      "floorSecondary": "#5da942",
+      "rimColor": "#d97706",
+      "pattern": "stripes",
+      "propType": "flower"
+    },
+    {
+      "id": "reef",
+      "name": "Coral Reef",
+      "floorPrimary": "#13819c",
+      "floorSecondary": "#0f6f88",
+      "rimColor": "#fb7185",
+      "pattern": "rings",
+      "propType": "bubble"
+    },
+    {
+      "id": "candy",
+      "name": "Candy Cloudland",
+      "floorPrimary": "#fde7f3",
+      "floorSecondary": "#e6faf5",
+      "rimColor": "#f472b6",
+      "pattern": "checker",
+      "propType": "sprinkle"
+    },
+    {
+      "id": "ember",
+      "name": "Magma Forge",
+      "floorPrimary": "#3a2b2b",
+      "floorSecondary": "#302222",
+      "rimColor": "#f97316",
+      "pattern": "hex",
+      "propType": "ember"
+    },
+    {
+      "id": "courtyard",
+      "name": "Autumn Courtyard",
+      "floorPrimary": "#c99362",
+      "floorSecondary": "#ba8353",
+      "rimColor": "#ea580c",
+      "pattern": "tiles",
+      "propType": "leaf"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Build output (build.sh / cmake write here)
+.build/
+build/
+cmake-build-*/
+
+# Shipping folder: the installer payload and the built Setup exe (published as a
+# GitHub Release asset, never committed)
+dist/
+*.exe
+*.dll
+*.o
+*.obj
+
+# Generated audio: re-run `python tools/gen_audio.py` (baked into src/client/embedded_assets.cpp)
+assets/audio/
+*.wav
+
+# Runtime files written by the game itself
+coil_profile.cfg
+server.txt
+
+# Scratch: screenshots, temp captures, agent state
+.tmp/
+.freepi/
+
+# Stray captures and editor leftovers
+*.png
+!assets/icon.png
+*.ps1
+*.log
+*.bak
+*~
