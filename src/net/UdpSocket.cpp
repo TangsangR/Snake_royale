@@ -5,16 +5,10 @@
 #include <utility>
 
 #ifdef _WIN32
-// getaddrinfo/freeaddrinfo only appear in ws2tcpip.h once the target is Vista or newer.
-// Winsock2 asks for this before the headers, so newer MinGW releases need it stated here.
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0601
-#endif
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <winsock2.h>
-#include <ws2tcpip.h>
 #else
 #include <arpa/inet.h>
 #include <cerrno>
@@ -148,10 +142,21 @@ int UdpSocket::recvFrom(void* buffer, std::size_t capacity, Endpoint& from) noex
 
 std::uint32_t UdpSocket::resolveIPv4(const std::string& host) {
     if (host.empty() || host == "localhost") return 0x7F000001u; // 127.0.0.1
+
+#ifdef _WIN32
+    // inet_pton/getaddrinfo only get declared by ws2tcpip.h when the target is Vista or
+    // newer, which depends on the compiler's default _WIN32_WINNT. gethostbyname() is old
+    // enough to be unconditional in winsock2.h, and it parses dotted quads as well.
+    if (!ensureRuntime()) return 0;
+    const hostent* entry = ::gethostbyname(host.c_str());
+    if (entry == nullptr || entry->h_addr_list == nullptr || entry->h_addr_list[0] == nullptr) return 0;
+    std::uint32_t raw = 0;
+    std::memcpy(&raw, entry->h_addr_list[0], sizeof(raw));
+    return ntohl(raw);
+#else
     in_addr parsed{};
     if (::inet_pton(AF_INET, host.c_str(), &parsed) == 1) return ntohl(parsed.s_addr);
 
-    if (!ensureRuntime()) return 0;
     addrinfo hints{};
     hints.ai_family = AF_INET;
     hints.ai_socktype = SOCK_DGRAM;
@@ -161,6 +166,7 @@ std::uint32_t UdpSocket::resolveIPv4(const std::string& host) {
     const std::uint32_t ip = ntohl(sin->sin_addr.s_addr);
     ::freeaddrinfo(result);
     return ip;
+#endif
 }
 
 Endpoint UdpSocket::makeEndpoint(const std::string& host, std::uint16_t port) {
