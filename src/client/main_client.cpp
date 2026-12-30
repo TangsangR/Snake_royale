@@ -890,19 +890,6 @@ int main() {
         }
     }
 
-    // Dev/QA hook: open a modal straight away (name | settings) for screenshots.
-    const char* wantModal = std::getenv("COIL_DEBUG_MODAL");
-    if (wantModal != nullptr && wantModal[0] != '\0') {
-        if (std::strcmp(wantModal, "name") == 0) {
-            modal = Modal::Name;
-            nameDraft = playerName;
-            firstRunName = playerName.empty();
-        } else if (std::strcmp(wantModal, "settings") == 0) {
-            modal = Modal::Settings;
-            nameFieldFocus = -1;
-        }
-    }
-
     // Input captured this frame; the online predictor reuses it after the snapshots are polled.
     float localDesiredAngle = 0.0f;
     bool localBoosting = false;
@@ -1390,14 +1377,6 @@ int main() {
                                 0.30f, 4.0f);
         const int uiW = static_cast<int>(std::lround(static_cast<float>(sw) / ui::gScale));
         const int uiH = static_cast<int>(std::lround(static_cast<float>(sh) / ui::gScale));
-        if (std::getenv("SNAKE_RESIZE_DEBUG") != nullptr) {
-            static int lastW = -1, lastH = -1;
-            if (uiW != lastW || uiH != lastH) {
-                lastW = uiW; lastH = uiH;
-                std::fprintf(stderr, "[resize] sw=%d sh=%d scale=%.3f virtual=%dx%d resScale=%.3f\n",
-                             sw, sh, ui::gScale, uiW, uiH, resScale);
-            }
-        }
         rlPushMatrix();
         rlScalef(ui::gScale, ui::gScale, 1.0f);
         {
