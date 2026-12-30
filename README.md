@@ -5,7 +5,6 @@
 [![raylib](https://img.shields.io/badge/raylib-5.0-black)](https://www.raylib.com/)
 [![license MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**made by Tangsang rai**
 
 A snake battle royale written from scratch in C++20. You steer a cartoon snake around a
 shrinking arena, swallow orbs to grow, and try to be the last coil still moving.
