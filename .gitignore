@@ -26,6 +26,7 @@ server.txt
 # Stray captures and editor leftovers
 *.png
 !assets/icon.png
+!docs/*.png
 *.ps1
 *.log
 *.bak
