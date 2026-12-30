@@ -143,30 +143,16 @@ int UdpSocket::recvFrom(void* buffer, std::size_t capacity, Endpoint& from) noex
 std::uint32_t UdpSocket::resolveIPv4(const std::string& host) {
     if (host.empty() || host == "localhost") return 0x7F000001u; // 127.0.0.1
 
-#ifdef _WIN32
-    // inet_pton/getaddrinfo only get declared by ws2tcpip.h when the target is Vista or
-    // newer, which depends on the compiler's default _WIN32_WINNT. gethostbyname() is old
-    // enough to be unconditional in winsock2.h, and it parses dotted quads as well.
+    // One code path for every platform. gethostbyname() lives in winsock2.h on Windows and
+    // in <netdb.h> on POSIX, it parses dotted quads as well as host names, and it does not
+    // drag ws2tcpip.h in, which only declares inet_pton/getaddrinfo for a Vista or newer
+    // _WIN32_WINNT and therefore depends on the compiler's default target level.
     if (!ensureRuntime()) return 0;
     const hostent* entry = ::gethostbyname(host.c_str());
     if (entry == nullptr || entry->h_addr_list == nullptr || entry->h_addr_list[0] == nullptr) return 0;
     std::uint32_t raw = 0;
     std::memcpy(&raw, entry->h_addr_list[0], sizeof(raw));
     return ntohl(raw);
-#else
-    in_addr parsed{};
-    if (::inet_pton(AF_INET, host.c_str(), &parsed) == 1) return ntohl(parsed.s_addr);
-
-    addrinfo hints{};
-    hints.ai_family = AF_INET;
-    hints.ai_socktype = SOCK_DGRAM;
-    addrinfo* result = nullptr;
-    if (::getaddrinfo(host.c_str(), nullptr, &hints, &result) != 0 || result == nullptr) return 0;
-    const auto* sin = reinterpret_cast<const sockaddr_in*>(result->ai_addr);
-    const std::uint32_t ip = ntohl(sin->sin_addr.s_addr);
-    ::freeaddrinfo(result);
-    return ip;
-#endif
 }
 
 Endpoint UdpSocket::makeEndpoint(const std::string& host, std::uint16_t port) {
