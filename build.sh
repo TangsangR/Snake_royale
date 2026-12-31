@@ -28,9 +28,26 @@ raylib_inc="${RAYLIB_INCLUDE:-/c/msys64/ucrt64/include}"
 raylib_lib="${RAYLIB_LIB:-/c/msys64/ucrt64/lib}"
 
 WIN_LIBS=()
+# -static on Windows: bake libgcc / libstdc++ / libwinpthread INTO the exe. Without it the
+# shipped binaries need those three MinGW DLLs next to them, which no normal Windows PC has
+# (they only exist on a machine with MSYS2 installed) -> "libgcc_s_seh-1.dll was not found".
+STATIC_LIBS=()
 case "${OSTYPE:-unknown}" in
-    msys*|cygwin*|win*) WIN_LIBS=(-lws2_32) ;;
+    msys*|cygwin*|win*) WIN_LIBS=(-lws2_32); STATIC_LIBS=(-static) ;;
 esac
+
+# Fail loudly if a shipped exe still drags in a MinGW runtime DLL.
+check_no_mingw_deps() {
+    command -v objdump >/dev/null 2>&1 || return 0
+    local bad
+    bad=$(objdump -p "$1" | grep -i 'DLL Name' \
+          | grep -Ei 'libgcc|libstdc\+\+|libwinpthread' || true)
+    if [ -n "$bad" ]; then
+        echo "!! $1 still imports a MinGW runtime DLL:" >&2
+        echo "$bad" >&2
+        exit 1
+    fi
+}
 
 # Windows only: compile the .rc so the exe carries the app icon (and looks right in Explorer).
 ICON_OBJ=()
@@ -85,8 +102,9 @@ build_core() {
 
     compile src/server/main_server.cpp
     echo "==> snake_royale_server"
-    "$CXX" "${FLAGS[@]}" $(objs src/server/main_server.cpp "${NET_SRC[@]}" "${SIM_SRC[@]}") \
+    "$CXX" "${FLAGS[@]}" "${STATIC_LIBS[@]}" $(objs src/server/main_server.cpp "${NET_SRC[@]}" "${SIM_SRC[@]}") \
         "${WIN_LIBS[@]}" "${ICON_OBJ[@]:-}" -o "$OUT/snake_royale_server.exe"
+    check_no_mingw_deps "$OUT/snake_royale_server.exe"
 }
 
 build_client() {
@@ -96,11 +114,14 @@ build_client() {
     for s in src/client/main_client.cpp src/client/WindowIcon.cpp src/client/embedded_assets.cpp; do
         compile "$s" -I"$raylib_inc"
     done
-    "$CXX" "${FLAGS[@]}" -mwindows \
+    # -l:libraylib.dll.a keeps raylib as the one DLL we ship even under -static (a plain
+    # -lraylib would pick libraylib.a and pull the whole renderer into the exe).
+    "$CXX" "${FLAGS[@]}" -mwindows "${STATIC_LIBS[@]}" \
         $(objs src/client/main_client.cpp src/client/WindowIcon.cpp src/client/embedded_assets.cpp \
                 "${NET_SRC[@]}" "${SIM_SRC[@]}") \
-        -L"$raylib_lib" -lraylib -lopengl32 -lgdi32 -lwinmm "${WIN_LIBS[@]}" \
+        -L"$raylib_lib" -l:libraylib.dll.a -lopengl32 -lgdi32 -lwinmm "${WIN_LIBS[@]}" \
         "${ICON_OBJ[@]:-}" -o "$OUT/snake_royale.exe"
+    check_no_mingw_deps "$OUT/snake_royale.exe"
     # raylib's DLL and the bundled fonts must sit next to the executable on Windows.
     # Audio is baked into the exe (tools/embed_assets.py) — no assets/audio copy needed.
     cp -f "$raylib_lib/../bin/libraylib.dll" "$OUT/" 2>/dev/null || true
