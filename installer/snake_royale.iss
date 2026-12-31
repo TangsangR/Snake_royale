@@ -11,7 +11,7 @@
 ;          snake_royale.exe, so no assets/ directory ships.)
 
 #define AppName "Snake Royale"
-#define AppVersion "1.0.2"
+#define AppVersion "1.0.3"
 #define AppPublisher "Tangsang rai"
 #define AppExeName "snake_royale.exe"
 #define AppId "{{AF6A27A5-CAA3-4065-8DA6-3F3EF2BFD43B}"
@@ -40,7 +40,11 @@ SolidCompression=yes
 WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-PrivilegesRequired=lowest
+; admin: {autopf} becomes C:\Program Files, which is where a game belongs. With
+; "lowest" Inno maps {autopf} to %LOCALAPPDATA%\Programs and the install silently lands
+; in AppData. The user can still pick "install just for me" (-> AppData, no UAC prompt)
+; because overrides are allowed.
+PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
 
 [Languages]

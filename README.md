@@ -26,7 +26,7 @@ that answer, kept readable on purpose.
 
 ## Play it
 
-Grab `SnakeRoyale-Setup-1.0.2.exe` from the [Releases](../../releases) page and run it. The
+Grab `SnakeRoyale-Setup-1.0.3.exe` from the [Releases](../../releases) page and run it. The
 installer places the game, the dedicated server and `libraylib.dll` where they belong, and adds
 the Start Menu and desktop shortcuts. It installs per user, so it never asks for administrator
 rights.
