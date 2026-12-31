@@ -131,14 +131,12 @@ build_client() {
 }
 
 # Refreshes dist/ (the folder that gets handed to players) from .build/.
-# The sounds and the type family are baked into the exe (tools/embed_assets.py), so the only
-# asset files that ship are the fonts' OFL licence texts — they must travel with the fonts.
+# Sounds, typefaces and their OFL licence texts are all baked into snake_royale.exe
+# (tools/embed_assets.py), so the player folder is flat: no assets/ directory to ship.
 sync_dist() {
-    mkdir -p dist/assets/fonts
-    rm -rf dist/assets/audio
-    rm -f dist/assets/fonts/*.ttf dist/assets/icon.png dist/coil_profile.cfg
+    rm -rf dist/assets
+    rm -f dist/coil_profile.cfg
     cp -f .build/snake_royale.exe .build/snake_royale_server.exe .build/libraylib.dll dist/
-    cp -f assets/fonts/OFL-*.txt dist/assets/fonts/
     cp -f installer/README.txt dist/README.txt
     echo "==> dist/ synced from .build/"
 }

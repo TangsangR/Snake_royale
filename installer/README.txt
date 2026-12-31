@@ -14,7 +14,7 @@ Playing on a hosted VM
   1. On the VM build and run snake_royale_server (see the project README / Dockerfile)
   2. Open UDP 7777 in the provider firewall / security list
   3. In this folder copy server.txt.example -> server.txt and put your VM's ip:7777
-  4. Share the whole folder (exe + dll + assets + server.txt) with your friends
+  4. Share the whole folder (exe + dll + server.txt) with your friends
 
 server.txt
   One line: host:port  (for example 203.0.113.10:7777). The client reads it at start-up
@@ -30,9 +30,12 @@ Sound
   Music and every sound effect are baked into snake_royale.exe — there is no audio
   folder to keep. One music loop per map plus the title theme. M mutes.
 
+Fonts and licences
+  The typefaces and their SIL Open Font License texts are baked into snake_royale.exe
+  too, so nothing has to sit next to it. The licence texts also ship with the source.
+
 Files
   snake_royale.exe          the game
   snake_royale_server.exe   dedicated server (UDP 7777)
   libraylib.dll             required by the game
-  assets/fonts/OFL-*.txt    the typefaces' licence texts (SIL Open Font License 1.1)
   server.txt.example        copy to server.txt to set the online server address

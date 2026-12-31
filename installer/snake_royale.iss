@@ -5,13 +5,13 @@
 ;   or:   ./build.sh installer      (does the dist sync, then calls ISCC)
 ;
 ; Output: dist\SnakeRoyale-Setup-<version>.exe
-; Payload: the game exe, the dedicated server exe, libraylib.dll, the OFL font
-;          licence texts, server.txt.example and a short quick-start README.
-;          (Fonts and sounds are baked into snake_royale.exe, so no audio or
-;          .ttf files ship.)
+; Payload: the game exe, the dedicated server exe, libraylib.dll, server.txt.example
+;          and a short quick-start README - a flat folder, nothing else.
+;          (Sounds, typefaces and their OFL licence texts are all baked into
+;          snake_royale.exe, so no assets/ directory ships.)
 
 #define AppName "Snake Royale"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.2"
 #define AppPublisher "Tangsang rai"
 #define AppExeName "snake_royale.exe"
 #define AppId "{{AF6A27A5-CAA3-4065-8DA6-3F3EF2BFD43B}"
@@ -56,7 +56,6 @@ Source: "..\dist\snake_royale_server.exe";   DestDir: "{app}"; Flags: ignorevers
 Source: "..\dist\libraylib.dll";             DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\README.txt";                DestDir: "{app}"; Flags: ignoreversion isreadme
 Source: "..\dist\server.txt.example";        DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\assets\fonts\OFL-*.txt";    DestDir: "{app}\assets\fonts"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: startmenu
@@ -71,6 +70,4 @@ Filename: "{app}\{#AppExeName}"; Description: "Play {#AppName}"; Flags: nowait p
 [UninstallDelete]
 Type: files; Name: "{app}\coil_profile.cfg"
 Type: files; Name: "{app}\server.txt"
-Type: dirifempty; Name: "{app}\assets\fonts"
-Type: dirifempty; Name: "{app}\assets"
 Type: dirifempty; Name: "{app}"

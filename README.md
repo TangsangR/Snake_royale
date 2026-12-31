@@ -26,14 +26,16 @@ that answer, kept readable on purpose.
 
 ## Play it
 
-Grab `SnakeRoyale-Setup-1.0.0.exe` from the [Releases](../../releases) page and run it. The
-installer places the game, the dedicated server, `libraylib.dll` and the font licence texts
-where they belong, and adds the Start Menu and desktop shortcuts. It installs per user, so it
-never asks for administrator rights.
+Grab `SnakeRoyale-Setup-1.0.2.exe` from the [Releases](../../releases) page and run it. The
+installer places the game, the dedicated server and `libraylib.dll` where they belong, and adds
+the Start Menu and desktop shortcuts. It installs per user, so it never asks for administrator
+rights.
 
-The download is about 8 MB and the whole game lives inside it. Music, sound effects and every
-typeface are baked into the executable, which is why there is no audio folder to lose and no
-loose `.ttf` files to keep next to the game.
+The download is about 9 MB and the whole game lives inside it. Music, sound effects, every
+typeface and the fonts' OFL licence texts are baked into the executable, which is why the
+installed folder is flat: two executables, one DLL, a readme — no `assets/` directory, no
+audio folder to lose, no loose `.ttf` files to keep next to the game. The GCC runtime is
+linked statically as well, so nothing has to be installed beforehand.
 
 ### Controls
 

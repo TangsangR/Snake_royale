@@ -13,6 +13,7 @@ import re
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC = os.path.join(ROOT, "src", "client", "embedded_assets.cpp")
 AUDIO = os.path.join(ROOT, "assets", "audio")
+FONTS = os.path.join(ROOT, "assets", "fonts")
 
 ENTRY = re.compile(r'\{"([^"]+)",\s*(\d+)u,\s*((?:\s*"[^"]*"\s*)+)\}')
 
@@ -29,9 +30,10 @@ def main():
     for name, size, blob in entries:
         b64 = "".join(re.findall(r'"([^"]*)"', blob))
         data = base64.b64decode(b64)
-        path = os.path.join(AUDIO, name)
+        # WAVs live in assets/audio, fonts and their OFL licence texts in assets/fonts.
+        path = os.path.join(AUDIO if name.lower().endswith(".wav") else FONTS, name)
         if not os.path.isfile(path):
-            print("MISSING %s (no WAV to compare with)" % name)
+            print("MISSING %s (no source file to compare with)" % name)
             bad += 1
             continue
         want = open(path, "rb").read()
